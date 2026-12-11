@@ -1,0 +1,7 @@
+const $=id=>document.getElementById(id),recipients=(window.ALLOWED_REPORT_RECIPIENTS||'support@whatsapp.com,android@whatsapp.com,smb@support.whatsapp.com').split(',').map(x=>x.trim()).filter(Boolean);$('recipient').innerHTML=recipients.map(x=>`<option>${x}</option>`).join('');
+async function api(path,body,method='POST'){const r=await fetch(path,{method,headers:{'content-type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'Request failed');return d}
+function view(on){$('login').classList.toggle('hidden',on);$('workspace').classList.toggle('hidden',!on)}
+api('/api/me',null,'GET').then(()=>view(true)).catch(()=>view(false));
+$('loginForm').onsubmit=async e=>{e.preventDefault();$('loginMsg').textContent='Checking…';try{await api('/api/login',{key:$('key').value});$('key').value='';$('loginMsg').textContent='';view(true)}catch(x){$('loginMsg').textContent=x.message}};
+$('logout').onclick=async()=>{await api('/api/logout',{});view(false)};
+$('reportForm').onsubmit=async e=>{e.preventDefault();const b=$('submit');b.disabled=true;b.textContent='PREPARING…';try{const d=await api('/api/report',{targetNumber:$('target').value,recipientEmail:$('recipient').value,reporterName:$('name').value,reporterNumber:$('mine').value,incidentSummary:$('summary').value});$('reportMsg').textContent='Saved. Opening your email app…';location.href=d.mailto}catch(x){$('reportMsg').textContent=x.message}finally{b.disabled=false;b.textContent='PREPARE EMAIL DRAFT ↗'}};
