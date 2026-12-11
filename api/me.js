@@ -1,0 +1,1 @@
+import {requireSession,sendJson} from './_lib.js';export default async function(req,res){if(req.method!=='GET')return sendJson(res,405,{error:'Method not allowed'});try{const s=await requireSession(req);return sendJson(res,s?200:401,s?{ok:true}:{error:'Session expired'})}catch{return sendJson(res,500,{error:'Server configuration error'})}}
