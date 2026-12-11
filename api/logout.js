@@ -1,0 +1,1 @@
+import {db,requireSession,clearCookie,sendJson} from './_lib.js';export default async function(req,res){if(req.method!=='POST')return sendJson(res,405,{error:'Method not allowed'});try{const s=await requireSession(req);if(s)await db().from('access_keys').update({session_hash:null}).eq('id',s.id)}catch{}clearCookie(res);return sendJson(res,200,{ok:true})}
